@@ -8,15 +8,9 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.firefox.service import Service as FirefoxService
 from webdriver_manager.chrome import ChromeDriverManager
-from webdriver_manager.firefox import GeckoDriverManager
-from config import BASE_URL, API_URL
-from locators.main_page_locators import MainPageLocators
-from locators.login_page_locators import LoginPageLocators
-from locators.base_page_locators import BasePageLocators
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.action_chains import ActionChains
-from selenium.common.exceptions import TimeoutException
+from config import API_URL
+from pages.main_page import MainPage
+from pages.login_page import LoginPage
 
 
 fake = Faker()
@@ -44,9 +38,20 @@ def driver(request):
     driver.quit()
 
 @pytest.fixture
-def open_main_page(driver):
-    driver.get(BASE_URL)
-    return driver
+def main_page(driver):
+    return MainPage(driver)
+
+@pytest.fixture
+def login_page(driver):
+    return LoginPage(driver)
+
+@pytest.fixture
+def forgot_password_page(driver):
+    main = MainPage(driver)
+    main.open()
+    login = main.click_login_button()
+    forgot = login.click_forgot_password()
+    return forgot
 
 @pytest.fixture
 def create_user_api():
@@ -75,48 +80,13 @@ def create_user_api():
 
 @pytest.fixture
 def login_user(driver):
-    driver.get(BASE_URL)
+    main = MainPage(driver)
+    main.open()
+    login = main.click_login_button()
+    login.login("mezhov_25@gmail.com", "123456")
 
-    driver.delete_all_cookies()
-    driver.execute_script("window.localStorage.clear();")
-    driver.execute_script("window.sessionStorage.clear();")
+    return driver
 
-    wait = WebDriverWait(driver, 20)
-
-    wait.until(EC.invisibility_of_element_located(BasePageLocators.MODAL_OVERLAY))
-
-    login_button = wait.until(EC.element_to_be_clickable(MainPageLocators.LOGIN_BUTTON))
-    ActionChains(driver).move_to_element(login_button).click().perform()
-
-    email_input = wait.until(EC.visibility_of_element_located(LoginPageLocators.EMAIL_INPUT))
-    email_input.send_keys("mezhov_25@gmail.com")
-
-    driver.find_element(*LoginPageLocators.PASSWORD_INPUT).send_keys("123456")
-
-    enter_button = wait.until(EC.element_to_be_clickable(LoginPageLocators.ENTER_ACCOUNT_BUTTON))
-    ActionChains(driver).move_to_element(enter_button).click().perform()
-
-    wait.until(EC.invisibility_of_element_located(BasePageLocators.MODAL_OVERLAY))
-
-    for _ in range(3):
-        try:
-            account_button = WebDriverWait(driver, 10).until(
-                EC.element_to_be_clickable(MainPageLocators.ACCAUNT_BUTTON)
-            )
-            ActionChains(driver).move_to_element(account_button).click().perform()
-
-            WebDriverWait(driver, 5).until(
-                EC.invisibility_of_element_located(BasePageLocators.MODAL_OVERLAY)
-            )
-
-            if "/account" in driver.current_url:
-                break
-        except TimeoutException:
-            print("Попытка клика по 'Личный кабинет' не удалась, пробуем ещё раз")
-    else:
-        raise Exception("Не удалось перейти в личный кабинет после 3 попыток")
-
-    yield driver
 
 @pytest.fixture
 def create_order_api(create_user_api):

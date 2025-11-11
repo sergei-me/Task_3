@@ -5,7 +5,7 @@ class MainPageLocators:
     CONSTRUCTOR_BUTTON = (By.XPATH, "//a[@href='/' and .//p[text()='Конструктор']]")
     FEED_BUTTON = (By.XPATH, "//a[@href='/feed']")
     LOGIN_BUTTON = (By.XPATH, "//button[text()='Войти в аккаунт']")
-    ACCAUNT_BUTTON = (By.XPATH, "//a[@href='/account']")
+    ACCOUNT_BUTTON = (By.XPATH, "//a[@href='/account']")
 
     BUN_CATEGORY = (By.XPATH, "//span[text()='Булки']")
     SAUCE_CATEGORY = (By.XPATH, "//span[text()='Соусы']")
@@ -15,7 +15,10 @@ class MainPageLocators:
     INGREDIENT_COUNTER = (By.XPATH, "(//div[contains(@class, 'counter')])[1]")
     INGREDIENT_MODAL = (By.XPATH, "//section[contains(@class, 'Modal_modal')]")
     INGREDIENT_MODAL_TITLE = (By.XPATH, "//section[contains(@class, 'Modal_modal')]//h2")
-    CLOSE_MODAL_BUTTON = (By.XPATH, "//section[contains(@class, 'Modal_modal')]//button")
+    CLOSE_INGREDIENT_MODAL_BUTTON = (
+        By.XPATH,
+        "//section[contains(@class,'Modal_modal')]//h2[text()='Детали ингредиента']/following::button[contains(@class,'Modal_modal__close')]"
+    )
 
     CONSTRUCTOR_TOP_BUN = (By.CLASS_NAME, "constructor-element_pos_top")
     PLACE_ORDER_BUTTON = (By.XPATH, "//button[text()='Оформить заказ']")
